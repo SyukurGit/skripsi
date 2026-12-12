@@ -15,6 +15,27 @@ Repositori ini merupakan artefak implementasi dari penelitian:
 
 ---
 
+## English Quick Summary (Architecture & Tests)
+
+Academic prototype written in **Go 1.25 (`go.mod`) / Gin (`github.com/gin-gonic/gin`)** modeling layered application-level access control for internal Customer Support (`cs`), end-user (`user`), and administrator (`admin`) workflows:
+
+1. **Authentication (`internal/middleware/auth_jwt.go`)** — Validates signed JWT bearer tokens and injects actor claims into request context.
+2. **RBAC (`internal/middleware/rbac.go`)** — Enforces coarse role boundaries (`RBAC(allowedRoles ...string)`) across `/user/*`, `/cs/*`, and `/admin/*` route groups.
+3. **Least Privilege (`internal/middleware/least_privilege.go`)** — Scopes CS ticket access (`LeastPrivilegeTicketCS`) to tickets explicitly assigned to the caller (`t.AssignedCSID != csID` → `403 Forbidden`).
+4. **Just-In-Time (JIT) Access (`internal/middleware/jit.go`, `internal/usecase/`)** — Requires an active, ticket-bound, feature-scoped, expiring/single-use session (`JITRequired`) for sensitive operations (`RESET_PASSWORD`, `UNBLOCK_ACCOUNT`, `CHANGE_EMAIL`, `RESET_PIN`, `VIEW_KYC`).
+
+### Running Tests Locally
+
+Policy unit tests use fake repositories in `internal/usecase/jit_skripsi_policy_test.go` and run without a live MySQL instance:
+
+```bash
+go test -v ./...
+```
+
+*(Note: This README provides an English quick summary first; detailed Indonesian thesis documentation follows below.)*
+
+---
+
 ## Overview
 
 Prototipe merepresentasikan lingkungan operasional backend sistem dompet digital yang melibatkan tiga kategori pengguna:
